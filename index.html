@@ -1,0 +1,19 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>Directed. — 30 seconds</title>
+<style>body{margin:auto;width:min(94vw,143vh);background:#080808;color:white;font:16px Arial;display:grid;align-content:center;min-height:100svh}header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}b{font-size:30px;letter-spacing:-2px}small{color:#c186ff;letter-spacing:2px}video{width:100%;border-radius:16px;box-shadow:0 12px 54px #9827e619}</style>
+<header><b>Directed.</b><small>SHOWREEL &nbsp; / &nbsp; 00:30</small></header><video playsinline autoplay muted loop controls></video>
+<footer style="display:flex;justify-content:space-between;margin-top:22px"><span id="status">Loading video…</span><a style="color:#c186ff" hidden download="Directed-30.mp4">Download MP4 ↓</a></footer>
+<script>
+const v=document.querySelector('video'),a=document.querySelector('a'),s=document.querySelector('#status'),end=1798479901*1000
+function tick(){
+let t=Math.ceil((end-Date.now())/1000)
+if(t<=0){v.pause();v.removeAttribute('src');v.load();a.remove();s.textContent='Preview expired';return}
+s.textContent='Preview · '+Math.floor(t/60)+':'+String(t%60).padStart(2,'0')+' left'
+setTimeout(tick,1000)}
+async function play(){
+if(Date.now()>=end)return tick()
+let k=await crypto.subtle.importKey('raw',new Uint8Array(location.hash.slice(1).match(/../g).map(x=>parseInt(x,16))),'AES-GCM',false,['decrypt'])
+let bytes=new Uint8Array(await new Blob(await Promise.all(Array.from({length:16},async(_,i)=>(await fetch(String(i))).arrayBuffer()))).arrayBuffer())
+let video=await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes.slice(0,12)},k,bytes.slice(12))
+v.src=a.href=URL.createObjectURL(new Blob([video],{type:'video/mp4'}));a.hidden=false;v.play().catch(()=>{});tick()}
+play().catch(()=>s.textContent='Reopen the full link including everything after #.')
+</script>
